@@ -1,7 +1,7 @@
 # Чат-бот «София» — «Холод мастер» (ВКонтакте + OpenRouter)
 
 Чат-бот для сообщества ВКонтакте сервиса по ремонту холодильников в Сочи.  
-Бот использует системный промпт `system_prompt_sofia.md`, базу знаний из `База_знаний_Холод_мастер.xlsx`, отвечает через OpenRouter с fallback-моделями и работает по VK Bots Long Poll API.
+Бот использует системный промпт `system_prompt_sofia.md`, базу знаний из `knowledge_base.xlsx`, отвечает через OpenRouter с fallback-моделями и работает по VK Bots Long Poll API.
 
 **Живое демо:** https://vk.com/write-243637979
 
@@ -21,7 +21,7 @@
 - `test_scenarios.md` — сценарий ручного тестирования бота в ВК.
 - `AGENTS.md` — инструкции для ИИ-агентов/разработчиков.
 - `system_prompt_sofia.md` — системный промпт Софии.
-- `База_знаний_Холод_мастер.xlsx` — база знаний.
+- `knowledge_base.xlsx` — база знаний.
 
 ## Куда добавлять ключи
 
@@ -124,6 +124,23 @@ python main.py
 ```
 
 После запуска бот подключится к VK Long Poll и начнёт отвечать на входящие сообщения сообщества.
+
+## Деплой на hokas.net через GitHub
+
+1. В репозитории GitHub находятся только код и `.env.example`; `.env` и `leads.xlsx` в `.gitignore` и не публикуются.
+2. На hokas.net создайте сервер типа **Python** (или **bot hosting**), план **Free**, имя латиницей, например `sofia-vk-demo`.
+3. Выберите деплой из GitHub и укажите URL репозитория: `https://github.com/ArtyomR/refrigerator-repair-bot.git`.
+4. Через **File Manager** создайте в корне проекта `.env` по образцу `.env.example` и заполните секреты:
+   `VK_GROUP_TOKEN`, `VK_GROUP_ID`, `OPENROUTER_API_KEY`. Файлы `system_prompt_sofia.md` и `knowledge_base.xlsx` уже лежат в репозитории.
+5. В настройках сервера задайте **startup command**:
+
+   ```text
+   pip install -r requirements.txt --quiet && python main.py
+   ```
+
+6. Нажмите **Start** и откройте **Live Console**. При успешном старте в логах появится строка `listening` от VK Long Poll. Публичный URL боту не нужен.
+
+> Если в логах `VK_API_ERROR 15` / `Access denied` — проверьте токен группы и включённые **Возможности ботов** + Long Poll (`message_new`) в настройках сообщества.
 
 ## Как написать боту в сообщество для теста
 

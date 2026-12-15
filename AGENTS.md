@@ -4,7 +4,7 @@
 
 ## Что это за проект
 
-Python-чат-бот ВКонтакте для сообщества по ремонту холодильников. Бот отвечает на русском, использует системный промпт `system_prompt_sofia.md` и базу знаний из `База_знаний_Холод_мастер.xlsx`. Ответы генерируются через OpenRouter с fallback-моделями. Работает по VK Bots Long Poll API. Подтверждённые заявки сохраняются в `leads.xlsx`.
+Python-чат-бот ВКонтакте для сообщества по ремонту холодильников. Бот отвечает на русском, использует системный промпт `system_prompt_sofia.md` и базу знаний из `knowledge_base.xlsx`. Ответы генерируются через OpenRouter с fallback-моделями. Работает по VK Bots Long Poll API. Подтверждённые заявки сохраняются в `leads.xlsx`.
 
 ## Важные правила
 
@@ -58,7 +58,7 @@ python -m py_compile main.py config.py knowledge_base.py llm_client.py lead_stor
 ### Проверка базы знаний
 
 ```powershell
-python -c "from pathlib import Path; from knowledge_base import load_knowledge_base, load_system_prompt; kb=load_knowledge_base(Path('База_знаний_Холод_мастер.xlsx')); print(len(kb))"
+python -c "from pathlib import Path; from knowledge_base import load_knowledge_base, load_system_prompt; kb=load_knowledge_base(Path('knowledge_base.xlsx')); print(len(kb))"
 ```
 
 ### Проверка VK/Live

@@ -6,7 +6,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import PageSetupProperties
 
-OUT = "База_знаний_Холод_мастер.xlsx"
+OUT = "knowledge_base.xlsx"
 
 COMPANY = [
     ("Название", "Холод мастер — ИП, ремонт холодильников"),

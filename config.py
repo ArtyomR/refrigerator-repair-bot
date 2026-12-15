@@ -40,7 +40,7 @@ class Config:
     openrouter_base_url: str
     openrouter_models: list[str] = field(default_factory=list)
 
-    knowledge_base_path: Path = field(default_factory=lambda: BASE_DIR / "База_знаний_Холод_мастер.xlsx")
+    knowledge_base_path: Path = field(default_factory=lambda: BASE_DIR / "knowledge_base.xlsx")
     system_prompt_path: Path = field(default_factory=lambda: BASE_DIR / "system_prompt_sofia.md")
     leads_file: Path = field(default_factory=lambda: BASE_DIR / "leads.xlsx")
 
@@ -96,7 +96,7 @@ def load_config(env_file: str | Path | None = None) -> Config:
         openrouter_api_key=_env("OPENROUTER_API_KEY", required=True),
         openrouter_base_url=_env("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/"),
         openrouter_models=deduped,
-        knowledge_base_path=(BASE_DIR / _env("KNOWLEDGE_BASE_PATH", "База_знаний_Холод_мастер.xlsx")).resolve(),
+        knowledge_base_path=(BASE_DIR / _env("KNOWLEDGE_BASE_PATH", "knowledge_base.xlsx")).resolve(),
         system_prompt_path=(BASE_DIR / _env("SYSTEM_PROMPT_PATH", "system_prompt_sofia.md")).resolve(),
         leads_file=(BASE_DIR / _env("LEADS_FILE", "leads.xlsx")).resolve(),
         max_user_message_length=_env_int("MAX_USER_MESSAGE_LENGTH", 2000),
