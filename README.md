@@ -125,22 +125,43 @@ python main.py
 
 После запуска бот подключится к VK Long Poll и начнёт отвечать на входящие сообщения сообщества.
 
-## Деплой на hokas.net через GitHub
+## Деплой на Wispbyte через GitHub
+
+Бот работает на [Wispbyte](https://wispbyte.com) (бесплатный тариф) как фоновый процесс: публичный URL ему не нужен, исходящие запросы идут к VK Long Poll и OpenRouter.
 
 1. В репозитории GitHub находятся только код и `.env.example`; `.env` и `leads.xlsx` в `.gitignore` и не публикуются.
-2. На hokas.net создайте сервер типа **Python** (или **bot hosting**), план **Free**, имя латиницей, например `sofia-vk-demo`.
-3. Выберите деплой из GitHub и укажите URL репозитория: `https://github.com/ArtyomR/refrigerator-repair-bot.git`.
-4. Через **File Manager** создайте в корне проекта `.env` по образцу `.env.example` и заполните секреты:
-   `VK_GROUP_TOKEN`, `VK_GROUP_ID`, `OPENROUTER_API_KEY`. Файлы `system_prompt_sofia.md` и `knowledge_base.xlsx` уже лежат в репозитории.
-5. В настройках сервера задайте **startup command**:
+2. Зарегистрируйтесь на Wispbyte и создайте бесплатный сервер с образом **Python** (проверено на Python 3.14). Файлы приложения лежат на сервере в `/home/container`.
+3. Подключите репозиторий через **Deploy a repository** (`https://github.com/ArtyomR/refrigerator-repair-bot.git`, ветка `master`):
+   - **Deploy when** — «Every push to master»: каждый `git push` в `master` обновляет код на сервере;
+   - шаги деплоя: `git pull origin master` → `pip install -U --prefix .local -r requirements.txt` → перезапуск сервера;
+   - «Skip commits that say [skip deploy]» — оставить включённым: коммит с `[skip deploy]` в сообщении (правки README и документации) не перезапускает бота.
+4. В панели сервера (вкладка **Startup**) задайте команду запуска:
 
    ```text
-   pip install -r requirements.txt --quiet && python main.py
+   python main.py
    ```
 
-6. Нажмите **Start** и откройте **Live Console**. При успешном старте в логах появится строка `listening` от VK Long Poll. Публичный URL боту не нужен.
+5. Там же импортируйте `.env` или добавьте переменные вручную. Обязательны только `VK_GROUP_TOKEN`, `VK_GROUP_ID` и `OPENROUTER_API_KEY`; остальные переменные можно не задавать — код использует те же значения по умолчанию.
+
+   > **Важно:** `KNOWLEDGE_BASE_PATH` должен указывать на `knowledge_base.xlsx`. Если в `.env` осталось старое имя файла, бот упадёт на старте с `FileNotFoundError`.
+
+6. Нажмите **Start** и откройте консоль. При успешном старте в логах будут строки:
+
+   ```text
+   База знаний загружена: 8 листов, ...
+   Получен Long Poll server для group_id=243637979
+   Бот запущен. Модели: [...]
+   ```
 
 > Если в логах `VK_API_ERROR 15` / `Access denied` — проверьте токен группы и включённые **Возможности ботов** + Long Poll (`message_new`) в настройках сообщества.
+>
+> Предупреждение `Ошибка Long Poll соединения: ... Read timed out` — не сбой: соединение с VK зависло, бот переподключится сам через 5 секунд.
+
+Нюансы:
+
+- Не запускайте бота локально (`run_bot.bat`) одновременно с хостингом — клиенты получат по два ответа.
+- Заявки пишутся в `/home/container/leads.xlsx` на сервере; скачивайте файл через файловый менеджер.
+- Если бесплатный сервер выключен в момент пуша, новый код применится при следующем старте.
 
 ## Как написать боту в сообщество для теста
 
@@ -161,6 +182,7 @@ python main.py
 
 При подтверждённой записи бот пытается извлечь данные и добавить строку в `leads.xlsx` (файл создаётся автоматически при запуске).  
 Файл `leads.xlsx` добавлен в `.gitignore`, чтобы не публиковать персональные данные.
+На хостинге заявки лежат на сервере (`/home/container/leads.xlsx`) — забирайте файл через файловый менеджер Wispbyte.
 
 ## Безопасность
 
@@ -191,6 +213,7 @@ python main.py
 - OpenRouter: `GET /v1/models` — **200 OK**; `google/gemma-4-31b-it` — **OK**; актуальные ID `baidu/ernie-5.5-flash-preview:free` и `inclusionai/ling-3.2-flash:free` найдены и прописаны в `.env`.
 - Free-модели могут возвращать 429 при перегрузке; fallback обрабатывает это автоматически.
 - Smoke-тесты логики конфигурации, сохранения заявок, fallback LLM и санитизации сообщений — **успешно**.
+- Деплой на Wispbyte из GitHub — **успешно** (19.12.2026): бот запущен, ответы на сообщения доставляются.
 
 ## Примечания по VK Long Poll API
 
